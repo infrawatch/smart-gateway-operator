@@ -47,6 +47,7 @@ rules:
   resourceNames:
   - smart-gateway
   verbs:
+  - delete
   - get
   - update
   - patch
