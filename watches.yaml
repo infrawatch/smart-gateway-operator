@@ -4,3 +4,7 @@
   kind: SmartGateway
   role: /opt/ansible/roles/smartgateway
   markUnsafe: true
+  finalizer:
+    name: smartgateway.infra.watch/finalizer
+    vars:
+      state: absent
