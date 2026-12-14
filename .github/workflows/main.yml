@@ -12,7 +12,7 @@ permissions:
 jobs:
   ansible-linting:
     name: Basic Ansible Linting
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,7 +39,7 @@ jobs:
 
   build-operator-check:
     name: Build Operator check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -50,7 +50,7 @@ jobs:
 
   build-bundle-check:
     name: Build bundle check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       RELEASE_VERSION: v1.39.2
       OPERATOR_SDK_SHA256: 28fc8298a3202cb61fcae941e607f1cab705c9595ca9a7cf2d6d9f54a6b34641
@@ -82,7 +82,7 @@ jobs:
 
   check-bundle-validation-scorecard:
     name: Validate the generated bundle and perform scorecard checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       RELEASE_VERSION: v1.39.2
       OPERATOR_SDK_SHA256: 28fc8298a3202cb61fcae941e607f1cab705c9595ca9a7cf2d6d9f54a6b34641
