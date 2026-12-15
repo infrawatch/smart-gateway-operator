@@ -1,4 +1,38 @@
 ---
+- name: Remove Smart Gateway ClusterRoleBinding
+  when: state == 'absent'
+  block:
+    - name: Get Smart Gateways in namespace
+      k8s_info:
+        api_version: smartgateway.infra.watch/v2
+        kind: SmartGateway
+        namespace: "{{ ansible_operator_meta.namespace }}"
+      register: smartgateway_crs
+
+    - name: Get Smart Gateway ClusterRoleBinding
+      k8s_info:
+        api_version: rbac.authorization.k8s.io/v1
+        kind: ClusterRoleBinding
+        name: smart-gateway
+      register: smartgateway_crb
+
+    # The binding is shared by all Smart Gateways in the namespace and can be
+    # re-pointed by another namespace, so only the last one removes it.
+    - name: Delete Smart Gateway ClusterRoleBinding
+      k8s:
+        state: absent
+        api_version: rbac.authorization.k8s.io/v1
+        kind: ClusterRoleBinding
+        name: smart-gateway
+      when:
+        - smartgateway_crs.resources | rejectattr('metadata.deletionTimestamp', 'defined') | list | length == 0
+        - smartgateway_crb.resources | length > 0
+        - smartgateway_crb.resources[0].subjects[0].namespace == ansible_operator_meta.namespace
+
+- name: End Smart Gateway removal
+  meta: end_host
+  when: state == 'absent'
+
 # this will be useful later to understand if we're on vanilla k8s or OpenShift (OKD)
 - name: "Get information about the cluster"
   set_fact:
@@ -27,6 +61,7 @@
     oauth_proxy_image: "{{ lookup('env', 'RELATED_IMAGE_OAUTH_PROXY_IMAGE') | default('quay.io/openshift/origin-oauth-proxy:latest', true) }}"
 
 - name: Check for existing cookie secret
+  no_log: true
   k8s_info:
     api_version: v1
     kind: Secret
