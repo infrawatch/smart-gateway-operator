@@ -14,13 +14,19 @@
     msg: >-
       SmartGateway {{ ansible_operator_meta.namespace }}/{{ ansible_operator_meta.name }} is not
       in the operator namespace
-      '{{ lookup('env', 'POD_NAMESPACE') | default(lookup('file', '/var/run/secrets/kubernetes.io/serviceaccount/namespace', errors='ignore'), true) | default('', true) | trim }}'
+      '{{ lookup('env', 'POD_NAMESPACE')
+      | default(lookup('file', '/var/run/secrets/kubernetes.io/serviceaccount/namespace', errors='ignore'), true)
+      | default('', true) | trim }}'
       and will not be reconciled. Only the OwnNamespace install mode is supported: install
       the operator in the same namespace as its OperatorGroup target namespace.
       See CVE-2026-133354.
   when: >-
-    (lookup('env', 'POD_NAMESPACE') | default(lookup('file', '/var/run/secrets/kubernetes.io/serviceaccount/namespace', errors='ignore'), true) | default('', true) | trim) in ['', None]
-    or ansible_operator_meta.namespace != (lookup('env', 'POD_NAMESPACE') | default(lookup('file', '/var/run/secrets/kubernetes.io/serviceaccount/namespace', errors='ignore'), true) | default('', true) | trim)
+    (lookup('env', 'POD_NAMESPACE')
+    | default(lookup('file', '/var/run/secrets/kubernetes.io/serviceaccount/namespace', errors='ignore'), true)
+    | default('', true) | trim) in ['', None]
+    or ansible_operator_meta.namespace != (lookup('env', 'POD_NAMESPACE')
+    | default(lookup('file', '/var/run/secrets/kubernetes.io/serviceaccount/namespace', errors='ignore'), true)
+    | default('', true) | trim)
 
 # this will be useful later to understand if we're on vanilla k8s or OpenShift (OKD)
 - name: "Get information about the cluster"
